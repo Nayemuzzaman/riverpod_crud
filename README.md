@@ -14,7 +14,7 @@ UI Layer
 -> API / Database
 ```
 
-The core package is pure Dart and depends on `riverpod`, not Flutter. Flutter apps can consume it through `flutter_riverpod`.
+The package depends on `flutter_riverpod`, so it is intended for Flutter apps using Riverpod.
 
 ## Installation
 
@@ -23,11 +23,11 @@ dependencies:
   riverpod_crud: ^0.0.1
 ```
 
-For Flutter UI integration, add `flutter_riverpod` in your app:
+The package uses `flutter_riverpod`:
 
 ```yaml
 dependencies:
-  flutter_riverpod: ^2.6.1
+  flutter_riverpod: ^3.3.1
 ```
 
 ## Basic Usage

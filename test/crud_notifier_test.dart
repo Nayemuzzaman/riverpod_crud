@@ -1,5 +1,5 @@
 import 'package:riverpod_crud/riverpod_crud.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_user_repository.dart';
 
