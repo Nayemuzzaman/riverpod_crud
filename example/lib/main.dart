@@ -32,6 +32,7 @@ class FakeUserRepository implements CrudRepository<User, int> {
     (index) => User(id: index + 1, name: 'User ${index + 1}'),
   );
 
+  // In a real app, these methods would call an API, database, or service.
   @override
   Future<List<User>> fetch({
     int page = 1,
@@ -73,6 +74,7 @@ class FakeUserRepository implements CrudRepository<User, int> {
   }
 }
 
+// The provider wires the generic CRUD notifier to the user repository.
 final usersProvider = crudNotifierProvider<User, int>(
   repository: FakeUserRepository(),
   getId: (user) => user.id,
