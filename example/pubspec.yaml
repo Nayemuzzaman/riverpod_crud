@@ -1,0 +1,16 @@
+name: riverpod_crud_example
+description: Example app for riverpod_crud.
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  riverpod_crud:
+    path: ..
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
