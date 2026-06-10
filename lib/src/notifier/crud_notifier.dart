@@ -5,35 +5,65 @@ import '../pagination/pagination_config.dart';
 import '../repository/crud_repository.dart';
 import '../state/crud_state.dart';
 
-/// A Riverpod [StateNotifier] that manages generic CRUD state.
+/// Configuration used to create a [CrudNotifier].
+///
+/// Riverpod's [Notifier] is created by a provider, so this object groups the
+/// repository, ID getter, pagination settings, and optimistic update behavior
+/// required by the notifier.
+class CrudNotifierConfig<T, ID> {
+  /// Creates a CRUD notifier configuration.
+  const CrudNotifierConfig({
+    required this.repository,
+    required this.getId,
+    this.paginationConfig = const PaginationConfig(),
+    this.optimisticUpdate = true,
+  });
+
+  /// The repository that performs data operations.
+  final CrudRepository<T, ID> repository;
+
+  /// Extracts the unique ID from an item.
+  final ID Function(T item) getId;
+
+  /// Controls page and limit values for fetch operations.
+  final PaginationConfig paginationConfig;
+
+  /// Whether create, update, and delete should update local state immediately.
+  final bool optimisticUpdate;
+}
+
+/// A Riverpod [Notifier] that manages generic CRUD state.
 ///
 /// Use this class when you want reusable fetch, refresh, pagination, create,
 /// update, delete, error handling, and optional optimistic update behavior for
 /// any model type. The notifier delegates actual persistence to a
 /// [CrudRepository].
-class CrudNotifier<T, ID> extends StateNotifier<CrudState<T>> {
+class CrudNotifier<T, ID> extends Notifier<CrudState<T>> {
   /// Creates a CRUD notifier.
   ///
-  /// [repository] performs the real data operations. [getId] extracts the
-  /// unique ID from an item so updates and deletes can modify the correct item
-  /// in local state. [paginationConfig] controls page and limit values.
-  /// [optimisticUpdate] updates local state before repository calls complete
-  /// and rolls back when an operation fails.
-  CrudNotifier({
-    required CrudRepository<T, ID> repository,
-    required ID Function(T item) getId,
-    PaginationConfig paginationConfig = const PaginationConfig(),
-    bool optimisticUpdate = true,
-  })  : _repository = repository,
-        _getId = getId,
-        _paginationConfig = paginationConfig,
-        _optimisticUpdate = optimisticUpdate,
-        super(CrudState<T>(page: paginationConfig.initialPage));
+  /// [config] contains the repository, ID getter, pagination settings, and
+  /// optimistic update behavior.
+  CrudNotifier(this.config);
 
-  final CrudRepository<T, ID> _repository;
-  final ID Function(T item) _getId;
-  final PaginationConfig _paginationConfig;
-  final bool _optimisticUpdate;
+  /// The configuration used by this notifier.
+  final CrudNotifierConfig<T, ID> config;
+
+  CrudRepository<T, ID> get _repository => config.repository;
+
+  ID Function(T item) get _getId => config.getId;
+
+  PaginationConfig get _paginationConfig => config.paginationConfig;
+
+  bool get _optimisticUpdate => config.optimisticUpdate;
+
+  /// Creates the initial state for this notifier.
+  ///
+  /// The initial page comes from [PaginationConfig.initialPage]. Call
+  /// [fetchInitial] to load data from the repository.
+  @override
+  CrudState<T> build() {
+    return CrudState<T>(page: _paginationConfig.initialPage);
+  }
 
   /// Loads the first page and replaces the current items.
   ///

@@ -8,13 +8,13 @@ It is designed for apps that repeatedly need the same loading, error, refresh, p
 
 This package follows Clean Architecture with Repository Pattern and Riverpod-based state management.
 
-The package is pure Dart and depends on `riverpod`. It can be used in Flutter apps through Riverpod providers.
+The package is pure Dart, depends on `riverpod`, and is compatible with Riverpod 3. It can be used in Flutter apps through Riverpod providers.
 
 ## Features
 
 - Generic CRUD support with `<T, ID>`.
 - Repository-based API through `CrudRepository<T, ID>`.
-- Riverpod `StateNotifier` through `CrudNotifier<T, ID>`.
+- Riverpod `Notifier` through `CrudNotifier<T, ID>`.
 - Immutable state through `CrudState<T>`.
 - Initial loading, refresh, and load-more flags.
 - Page-based pagination with `PaginationConfig`.
@@ -42,7 +42,7 @@ Add the package to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  riverpod_crud: ^0.0.1
+  riverpod_crud: ^0.0.2
 ```
 
 For Flutter UI code, use your normal Riverpod setup in the app.
@@ -78,6 +78,7 @@ Use the state and notifier:
 final state = ref.watch(usersProvider);
 final notifier = ref.read(usersProvider.notifier);
 
+notifier.fetchInitial();
 notifier.refresh();
 notifier.loadMore();
 notifier.create(user);
@@ -141,54 +142,58 @@ getId: (user) => user.id
 
 ## Using in Flutter UI
 
-In Flutter, watch the provider state and read the notifier.
+In Flutter, watch the provider state and read the notifier from your Riverpod UI setup. Call `fetchInitial()` when the screen starts.
 
 ```dart
-class UsersView extends ConsumerWidget {
-  const UsersView({super.key});
+@override
+void initState() {
+  super.initState();
+  Future.microtask(
+    () => ref.read(usersProvider.notifier).fetchInitial(),
+  );
+}
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(usersProvider);
-    final notifier = ref.read(usersProvider.notifier);
+@override
+Widget build(BuildContext context) {
+  final state = ref.watch(usersProvider);
+  final notifier = ref.read(usersProvider.notifier);
 
-    if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    return Column(
-      children: [
-        if (state.error != null)
-          Text(state.error!),
-        ElevatedButton(
-          onPressed: notifier.refresh,
-          child: const Text('Refresh'),
-        ),
-        Expanded(
-          child: ListView.builder(
-            itemCount: state.items.length,
-            itemBuilder: (context, index) {
-              final user = state.items[index];
-
-              return ListTile(
-                title: Text(user.name),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete),
-                  onPressed: () => notifier.delete(user.id),
-                ),
-              );
-            },
-          ),
-        ),
-        ElevatedButton(
-          onPressed: state.hasMore ? notifier.loadMore : null,
-          child: state.isLoadingMore
-              ? const Text('Loading...')
-              : const Text('Load more'),
-        ),
-      ],
-    );
+  if (state.isLoading) {
+    return const Center(child: CircularProgressIndicator());
   }
+
+  return Column(
+    children: [
+      if (state.error != null)
+        Text(state.error!),
+      ElevatedButton(
+        onPressed: notifier.refresh,
+        child: const Text('Refresh'),
+      ),
+      Expanded(
+        child: ListView.builder(
+          itemCount: state.items.length,
+          itemBuilder: (context, index) {
+            final user = state.items[index];
+
+            return ListTile(
+              title: Text(user.name),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete),
+                onPressed: () => notifier.delete(user.id),
+              ),
+            );
+          },
+        ),
+      ),
+      ElevatedButton(
+        onPressed: state.hasMore ? notifier.loadMore : null,
+        child: state.isLoadingMore
+            ? const Text('Loading...')
+            : const Text('Load more'),
+      ),
+    ],
+  );
 }
 ```
 
@@ -309,7 +314,7 @@ Methods:
 
 ### `CrudNotifier<T, ID>`
 
-A Riverpod `StateNotifier` that manages CRUD state. It calls your repository and updates `CrudState<T>`.
+A Riverpod `Notifier` that manages CRUD state. It calls your repository and updates `CrudState<T>`.
 
 Methods:
 
@@ -321,6 +326,10 @@ Methods:
 - `delete(ID id)`
 - `clearError()`
 - `reset()`
+
+### `CrudNotifierConfig<T, ID>`
+
+The configuration object used to create a `CrudNotifier`. It stores the repository, `getId` callback, `PaginationConfig`, and `optimisticUpdate` setting.
 
 ### `CrudState<T>`
 
@@ -349,7 +358,7 @@ const PaginationConfig(
 
 ### `crudNotifierProvider`
 
-A helper that creates a `StateNotifierProvider<CrudNotifier<T, ID>, CrudState<T>>` and automatically calls `fetchInitial()`.
+A helper that creates a `NotifierProvider<CrudNotifier<T, ID>, CrudState<T>>`.
 
 ## Example
 
