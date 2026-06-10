@@ -1,3 +1,15 @@
+## 0.0.2
+
+### Changed
+
+- Migrated to Riverpod 3.
+- Replaced legacy StateNotifier API with Notifier-based implementation.
+- Updated SDK constraint to Dart 3.6 or later.
+
+### Fixed
+
+- Fixed pub.dev dependency compatibility score for latest Riverpod.
+
 ## 0.0.1
 
 Initial release.

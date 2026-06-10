@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_crud/riverpod_crud.dart';
 
 void main() {
-  runApp(const ProviderScope(child: UserApp()));
+  runApp(const UserApp());
 }
 
 class User {
@@ -97,21 +97,55 @@ class UserApp extends StatelessWidget {
   }
 }
 
-class UserPage extends ConsumerWidget {
+class UserPage extends StatefulWidget {
   const UserPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(usersProvider);
-    final notifier = ref.read(usersProvider.notifier);
+  State<UserPage> createState() => _UserPageState();
+}
 
+class _UserPageState extends State<UserPage> {
+  late final ProviderContainer _container;
+  late final ProviderSubscription<CrudState<User>> _subscription;
+  late final CrudNotifier<User, int> _notifier;
+
+  CrudState<User> _state = const CrudState<User>();
+
+  @override
+  void initState() {
+    super.initState();
+    _container = ProviderContainer();
+    _notifier = _container.read(usersProvider.notifier);
+    _subscription = _container.listen<CrudState<User>>(
+      usersProvider,
+      (_, next) {
+        if (mounted) {
+          setState(() => _state = next);
+        }
+      },
+      fireImmediately: true,
+    );
+    Future<void>.microtask(
+      _notifier.fetchInitial,
+    );
+  }
+
+  @override
+  void dispose() {
+    _subscription.close();
+    _container.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Users'),
         actions: [
           IconButton(
             tooltip: 'Refresh',
-            onPressed: state.isRefreshing ? null : notifier.refresh,
+            onPressed: _state.isRefreshing ? null : _notifier.refresh,
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -119,45 +153,45 @@ class UserPage extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           final id = DateTime.now().millisecondsSinceEpoch;
-          notifier.create(User(id: id, name: 'New user $id'));
+          _notifier.create(User(id: id, name: 'New user $id'));
         },
         icon: const Icon(Icons.add),
         label: const Text('Add'),
       ),
       body: Column(
         children: [
-          if (state.error != null)
+          if (_state.error != null)
             MaterialBanner(
-              content: Text(state.error!),
+              content: Text(_state.error!),
               actions: [
                 TextButton(
-                  onPressed: notifier.clearError,
+                  onPressed: _notifier.clearError,
                   child: const Text('Dismiss'),
                 ),
               ],
             ),
-          if (state.isLoading)
+          if (_state.isLoading)
             const Expanded(
               child: Center(child: CircularProgressIndicator()),
             )
           else
             Expanded(
               child: RefreshIndicator(
-                onRefresh: notifier.refresh,
+                onRefresh: _notifier.refresh,
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
-                  itemCount: state.items.length + 1,
+                  itemCount: _state.items.length + 1,
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, index) {
-                    if (index == state.items.length) {
+                    if (index == _state.items.length) {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Center(
                           child: FilledButton.icon(
-                            onPressed: state.hasMore && !state.isLoadingMore
-                                ? notifier.loadMore
+                            onPressed: _state.hasMore && !_state.isLoadingMore
+                                ? _notifier.loadMore
                                 : null,
-                            icon: state.isLoadingMore
+                            icon: _state.isLoadingMore
                                 ? const SizedBox.square(
                                     dimension: 18,
                                     child: CircularProgressIndicator(
@@ -166,14 +200,14 @@ class UserPage extends ConsumerWidget {
                                   )
                                 : const Icon(Icons.expand_more),
                             label: Text(
-                              state.hasMore ? 'Load more' : 'No more users',
+                              _state.hasMore ? 'Load more' : 'No more users',
                             ),
                           ),
                         ),
                       );
                     }
 
-                    final user = state.items[index];
+                    final user = _state.items[index];
                     return ListTile(
                       title: Text(user.name),
                       subtitle: Text('ID: ${user.id}'),
@@ -183,7 +217,7 @@ class UserPage extends ConsumerWidget {
                           IconButton(
                             tooltip: 'Update',
                             onPressed: () {
-                              notifier.update(
+                              _notifier.update(
                                 user.id,
                                 user.copyWith(name: '${user.name} updated'),
                               );
@@ -192,7 +226,7 @@ class UserPage extends ConsumerWidget {
                           ),
                           IconButton(
                             tooltip: 'Delete',
-                            onPressed: () => notifier.delete(user.id),
+                            onPressed: () => _notifier.delete(user.id),
                             icon: const Icon(Icons.delete_outline),
                           ),
                         ],
