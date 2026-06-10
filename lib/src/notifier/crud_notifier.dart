@@ -5,7 +5,20 @@ import '../pagination/pagination_config.dart';
 import '../repository/crud_repository.dart';
 import '../state/crud_state.dart';
 
+/// A Riverpod [StateNotifier] that manages generic CRUD state.
+///
+/// Use this class when you want reusable fetch, refresh, pagination, create,
+/// update, delete, error handling, and optional optimistic update behavior for
+/// any model type. The notifier delegates actual persistence to a
+/// [CrudRepository].
 class CrudNotifier<T, ID> extends StateNotifier<CrudState<T>> {
+  /// Creates a CRUD notifier.
+  ///
+  /// [repository] performs the real data operations. [getId] extracts the
+  /// unique ID from an item so updates and deletes can modify the correct item
+  /// in local state. [paginationConfig] controls page and limit values.
+  /// [optimisticUpdate] updates local state before repository calls complete
+  /// and rolls back when an operation fails.
   CrudNotifier({
     required CrudRepository<T, ID> repository,
     required ID Function(T item) getId,
@@ -22,6 +35,10 @@ class CrudNotifier<T, ID> extends StateNotifier<CrudState<T>> {
   final PaginationConfig _paginationConfig;
   final bool _optimisticUpdate;
 
+  /// Loads the first page and replaces the current items.
+  ///
+  /// This sets `isLoading` while the request is running. Errors are caught and
+  /// stored in `state.error` instead of being thrown.
   Future<void> fetchInitial() async {
     final page = _paginationConfig.initialPage;
 
@@ -55,6 +72,11 @@ class CrudNotifier<T, ID> extends StateNotifier<CrudState<T>> {
     }
   }
 
+  /// Reloads the first page and replaces the current items.
+  ///
+  /// This is intended for pull-to-refresh or manual refresh buttons. It sets
+  /// `isRefreshing` while the request is running and resets pagination back to
+  /// the configured initial page.
   Future<void> refresh() async {
     final page = _paginationConfig.initialPage;
 
@@ -87,6 +109,11 @@ class CrudNotifier<T, ID> extends StateNotifier<CrudState<T>> {
     }
   }
 
+  /// Loads the next page and appends it to the current items.
+  ///
+  /// The method does nothing when `state.hasMore` is `false`, or when an
+  /// initial load or refresh is already running. It sets `hasMore` to `false`
+  /// when the fetched page contains fewer items than the configured limit.
   Future<void> loadMore() async {
     if (!state.hasMore || state.isLoading || state.isRefreshing) {
       return;
@@ -120,6 +147,11 @@ class CrudNotifier<T, ID> extends StateNotifier<CrudState<T>> {
     }
   }
 
+  /// Creates [item] and adds the created item to the top of the list.
+  ///
+  /// With optimistic updates enabled, [item] is added immediately and rolled
+  /// back if the repository fails. Without optimistic updates, state changes
+  /// only after the repository succeeds.
   Future<void> create(T item) async {
     if (_optimisticUpdate) {
       final previousState = state;
@@ -151,6 +183,11 @@ class CrudNotifier<T, ID> extends StateNotifier<CrudState<T>> {
     }
   }
 
+  /// Updates the item identified by [id].
+  ///
+  /// The local list is updated by matching [id] against each item with `getId`.
+  /// With optimistic updates enabled, the local item changes immediately and is
+  /// rolled back if the repository fails.
   Future<void> update(ID id, T item) async {
     if (_optimisticUpdate) {
       final previousState = state;
@@ -182,6 +219,11 @@ class CrudNotifier<T, ID> extends StateNotifier<CrudState<T>> {
     }
   }
 
+  /// Deletes the item identified by [id].
+  ///
+  /// With optimistic updates enabled, the item is removed immediately and
+  /// restored if the repository fails. Without optimistic updates, the item is
+  /// removed only after the repository succeeds.
   Future<void> delete(ID id) async {
     if (_optimisticUpdate) {
       final previousState = state;
@@ -210,10 +252,15 @@ class CrudNotifier<T, ID> extends StateNotifier<CrudState<T>> {
     }
   }
 
+  /// Clears the current error message without changing items or pagination.
   void clearError() {
     state = state.copyWith(error: null);
   }
 
+  /// Resets state to the initial empty value.
+  ///
+  /// This does not call the repository. Call [fetchInitial] after reset when
+  /// you want to load data again.
   void reset() {
     state = CrudState<T>(page: _paginationConfig.initialPage);
   }
