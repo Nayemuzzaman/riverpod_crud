@@ -4,19 +4,10 @@ class User {
   final int id;
   final String name;
 
-  const User({
-    required this.id,
-    required this.name,
-  });
+  const User({required this.id, required this.name});
 
-  User copyWith({
-    int? id,
-    String? name,
-  }) {
-    return User(
-      id: id ?? this.id,
-      name: name ?? this.name,
-    );
+  User copyWith({int? id, String? name}) {
+    return User(id: id ?? this.id, name: name ?? this.name);
   }
 
   @override
@@ -40,10 +31,7 @@ class FakeUserRepository implements CrudRepository<User, int> {
   bool shouldThrowOnDelete;
 
   @override
-  Future<List<User>> fetch({
-    int page = 1,
-    int limit = 20,
-  }) async {
+  Future<List<User>> fetch({int page = 1, int limit = 20}) async {
     if (shouldThrowOnFetch) {
       throw const CrudException('Unable to fetch users');
     }

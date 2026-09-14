@@ -42,7 +42,7 @@ Add the package to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  riverpod_crud: ^0.0.2
+  riverpod_crud: ^0.0.3
 ```
 
 For Flutter UI code, use your normal Riverpod setup in the app.

@@ -1,12 +1,12 @@
 name: riverpod_crud
 description: A lightweight Riverpod CRUD helper for loading, error, refresh, pagination, create, update, and delete states.
-version: 0.0.2
+version: 0.0.3
 homepage: https://github.com/Nayemuzzaman/riverpod_crud
 repository: https://github.com/Nayemuzzaman/riverpod_crud
 issue_tracker: https://github.com/Nayemuzzaman/riverpod_crud/issues
 
 environment:
-  sdk: ">=3.6.0 <4.0.0"
+  sdk: ^3.7.0
 
 dependencies:
   riverpod: ^3.2.1

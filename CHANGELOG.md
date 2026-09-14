@@ -1,3 +1,9 @@
+## 0.0.3
+
+### Fixed
+
+- Corrected the minimum Dart SDK constraint to 3.7.0. Riverpod 3.x requires Dart 3.7 or later, so the previous `>=3.6.0` constraint advertised compatibility that `pub get` could not satisfy.
+
 ## 0.0.2
 
 ### Changed

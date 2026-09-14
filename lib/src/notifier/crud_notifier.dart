@@ -95,10 +95,7 @@ class CrudNotifier<T, ID> extends Notifier<CrudState<T>> {
         error: null,
       );
     } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        error: _readableError(error),
-      );
+      state = state.copyWith(isLoading: false, error: _readableError(error));
     }
   }
 
@@ -132,10 +129,7 @@ class CrudNotifier<T, ID> extends Notifier<CrudState<T>> {
         error: null,
       );
     } catch (error) {
-      state = state.copyWith(
-        isRefreshing: false,
-        error: _readableError(error),
-      );
+      state = state.copyWith(isRefreshing: false, error: _readableError(error));
     }
   }
 
@@ -151,10 +145,7 @@ class CrudNotifier<T, ID> extends Notifier<CrudState<T>> {
 
     final nextPage = state.page + 1;
 
-    state = state.copyWith(
-      isLoadingMore: true,
-      error: null,
-    );
+    state = state.copyWith(isLoadingMore: true, error: null);
 
     try {
       final items = await _repository.fetch(
@@ -185,10 +176,7 @@ class CrudNotifier<T, ID> extends Notifier<CrudState<T>> {
   Future<void> create(T item) async {
     if (_optimisticUpdate) {
       final previousState = state;
-      state = state.copyWith(
-        items: [item, ...state.items],
-        error: null,
-      );
+      state = state.copyWith(items: [item, ...state.items], error: null);
 
       try {
         final createdItem = await _repository.create(item);
@@ -204,10 +192,7 @@ class CrudNotifier<T, ID> extends Notifier<CrudState<T>> {
 
     try {
       final createdItem = await _repository.create(item);
-      state = state.copyWith(
-        items: [createdItem, ...state.items],
-        error: null,
-      );
+      state = state.copyWith(items: [createdItem, ...state.items], error: null);
     } catch (error) {
       state = state.copyWith(error: _readableError(error));
     }
@@ -296,9 +281,7 @@ class CrudNotifier<T, ID> extends Notifier<CrudState<T>> {
   }
 
   List<T> _replaceById(List<T> items, ID id, T replacement) {
-    return [
-      for (final item in items) _getId(item) == id ? replacement : item,
-    ];
+    return [for (final item in items) _getId(item) == id ? replacement : item];
   }
 
   String _readableError(Object error) {
