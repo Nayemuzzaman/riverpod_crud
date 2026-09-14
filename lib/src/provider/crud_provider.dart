@@ -15,7 +15,7 @@ import '../state/crud_state.dart';
 /// [paginationConfig] controls page-based loading. [optimisticUpdate] enables
 /// immediate local create, update, and delete changes with rollback on failure.
 NotifierProvider<CrudNotifier<T, ID>, CrudState<T>>
-    crudNotifierProvider<T, ID>({
+crudNotifierProvider<T, ID>({
   required CrudRepository<T, ID> repository,
   required ID Function(T item) getId,
   PaginationConfig paginationConfig = const PaginationConfig(),

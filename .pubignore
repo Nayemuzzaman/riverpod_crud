@@ -2,3 +2,5 @@ AGENTS.md
 .dart_tool/
 .git/
 .gitignore
+build/
+coverage/

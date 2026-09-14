@@ -12,9 +12,7 @@ class PaginationConfig {
   /// Creates a pagination configuration.
   ///
   /// Both [initialPage] and [limit] must be greater than zero.
-  const PaginationConfig({
-    this.initialPage = 1,
-    this.limit = 20,
-  })  : assert(initialPage > 0, 'initialPage must be greater than 0'),
-        assert(limit > 0, 'limit must be greater than 0');
+  const PaginationConfig({this.initialPage = 1, this.limit = 20})
+    : assert(initialPage > 0, 'initialPage must be greater than 0'),
+      assert(limit > 0, 'limit must be greater than 0');
 }

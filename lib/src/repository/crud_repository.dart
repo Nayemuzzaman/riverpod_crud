@@ -9,10 +9,7 @@ abstract class CrudRepository<T, ID> {
   /// [page] starts at 1 by default. [limit] controls the maximum number of
   /// items requested for the page. Return fewer than [limit] items when there
   /// are no more pages.
-  Future<List<T>> fetch({
-    int page = 1,
-    int limit = 20,
-  });
+  Future<List<T>> fetch({int page = 1, int limit = 20});
 
   /// Creates [item] in the data source and returns the created item.
   ///

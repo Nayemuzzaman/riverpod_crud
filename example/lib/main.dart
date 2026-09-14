@@ -10,19 +10,10 @@ class User {
   final int id;
   final String name;
 
-  const User({
-    required this.id,
-    required this.name,
-  });
+  const User({required this.id, required this.name});
 
-  User copyWith({
-    int? id,
-    String? name,
-  }) {
-    return User(
-      id: id ?? this.id,
-      name: name ?? this.name,
-    );
+  User copyWith({int? id, String? name}) {
+    return User(id: id ?? this.id, name: name ?? this.name);
   }
 }
 
@@ -34,10 +25,7 @@ class FakeUserRepository implements CrudRepository<User, int> {
 
   // In a real app, these methods would call an API, database, or service.
   @override
-  Future<List<User>> fetch({
-    int page = 1,
-    int limit = 20,
-  }) async {
+  Future<List<User>> fetch({int page = 1, int limit = 20}) async {
     await Future<void>.delayed(const Duration(milliseconds: 350));
     final start = (page - 1) * limit;
     if (start >= _users.length) {
@@ -116,18 +104,15 @@ class _UserPageState extends State<UserPage> {
     super.initState();
     _container = ProviderContainer();
     _notifier = _container.read(usersProvider.notifier);
-    _subscription = _container.listen<CrudState<User>>(
-      usersProvider,
-      (_, next) {
-        if (mounted) {
-          setState(() => _state = next);
-        }
-      },
-      fireImmediately: true,
-    );
-    Future<void>.microtask(
-      _notifier.fetchInitial,
-    );
+    _subscription = _container.listen<CrudState<User>>(usersProvider, (
+      _,
+      next,
+    ) {
+      if (mounted) {
+        setState(() => _state = next);
+      }
+    }, fireImmediately: true);
+    Future<void>.microtask(_notifier.fetchInitial);
   }
 
   @override
@@ -171,9 +156,7 @@ class _UserPageState extends State<UserPage> {
               ],
             ),
           if (_state.isLoading)
-            const Expanded(
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const Expanded(child: Center(child: CircularProgressIndicator()))
           else
             Expanded(
               child: RefreshIndicator(
@@ -188,17 +171,19 @@ class _UserPageState extends State<UserPage> {
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Center(
                           child: FilledButton.icon(
-                            onPressed: _state.hasMore && !_state.isLoadingMore
-                                ? _notifier.loadMore
-                                : null,
-                            icon: _state.isLoadingMore
-                                ? const SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.expand_more),
+                            onPressed:
+                                _state.hasMore && !_state.isLoadingMore
+                                    ? _notifier.loadMore
+                                    : null,
+                            icon:
+                                _state.isLoadingMore
+                                    ? const SizedBox.square(
+                                      dimension: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                    : const Icon(Icons.expand_more),
                             label: Text(
                               _state.hasMore ? 'Load more' : 'No more users',
                             ),

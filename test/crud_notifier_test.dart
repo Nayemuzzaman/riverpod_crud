@@ -128,10 +128,7 @@ void main() {
 
     test('delete success', () async {
       final repository = FakeUserRepository(
-        users: const [
-          User(id: 1, name: 'Ada'),
-          User(id: 2, name: 'Grace'),
-        ],
+        users: const [User(id: 1, name: 'Ada'), User(id: 2, name: 'Grace')],
       );
       final harness = createHarness(repository, optimisticUpdate: false);
 
@@ -157,10 +154,7 @@ void main() {
 
     test('optimistic delete rollback on failure', () async {
       final repository = FakeUserRepository(
-        users: const [
-          User(id: 1, name: 'Ada'),
-          User(id: 2, name: 'Grace'),
-        ],
+        users: const [User(id: 1, name: 'Ada'), User(id: 2, name: 'Grace')],
         shouldThrowOnDelete: true,
       );
       final harness = createHarness(repository);
